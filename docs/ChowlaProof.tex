@@ -1,0 +1,226 @@
+\documentclass[12pt,a4paper]{article}
+\usepackage[margin=24mm,top=24mm,bottom=25mm,headheight=17pt]{geometry}
+\usepackage{amsmath,amssymb,amsthm,xcolor,fancyhdr,hyperref}
+\usepackage{xeCJK}
+\setCJKmainfont[BoldFont=FandolSong-Bold.otf]{FandolSong-Regular.otf}
+\setCJKsansfont[BoldFont=FandolHei-Bold.otf]{FandolHei-Regular.otf}
+\definecolor{ink}{HTML}{183459}
+\definecolor{accent}{HTML}{006C68}
+\hypersetup{hypertexnames=false,colorlinks=true,urlcolor=accent,pdftitle={Chowla 余弦和问题：无对数的四分之一次方下界}}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\color{ink}\sffamily Chowla 余弦和问题 \quad / \quad 形式化证明}
+\fancyhead[R]{\small\color{accent}2026.12.12 \quad $\cdot$ \quad \sffamily 研究草稿}
+\fancyfoot[L]{\small\color{ink}\sffamily 待独立复核 \quad / \quad 源文件索引见末页}
+\fancyfoot[R]{\small\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+\setlength{\parindent}{0pt}\setlength{\parskip}{5pt}
+\renewcommand{\baselinestretch}{1.15}
+\newcommand{\sect}[1]{\par\medskip{\large\bfseries\sffamily\color{ink}#1}\par}
+\newcommand{\lbl}[1]{\textbf{\color{accent}#1}\enspace}
+\newcommand{\T}{\mathbb T}\newcommand{\Z}{\mathbb Z}\newcommand{\E}{\mathbb E}
+\newcommand{\TV}{\mathrm{TV}}\newcommand{\one}{\mathbf 1}\newcommand{\eps}{\varepsilon}
+\begin{document}
+{\LARGE\bfseries\color{ink} Chowla 余弦和的四分之一次方下界\par}
+{\large\sffamily\color{accent} 两个阈值、反射配对与平移距离\par}
+\medskip
+\lbl{主定理} 设 $S$ 为非空有限正整数集，$N=|S|$。存在实数 $t$ 使得
+\[
+ \boxed{\displaystyle \sum_{s\in S}\cos(2\pi st)
+ < -\left(\frac{N}{8\cdot10^{12}}\right)^{1/4}.}
+\]
+文献 [3] 得到的一般下界为 $(N/\log(2N))^{1/4}$ 量级。这里沿用该文的可逆核，用两个固定阈值控制三点高度，再通过平移距离得到没有对数因子的下界。常数未优化。附件 \texttt{ChowlaQuarter.lean} 给出了上式的完整形式化证明。
+
+\sect{1 \quad 精确取样与反设}
+设 $A=S\cup(-S)$，$n=2N$，$F(t)=\sum_{a\in A}e^{2\pi iat}$。先证明若 $K\ge0$ 且 $F\ge-K$，则 $n<10^{12}K^4$。否则 $n\ge10^{12}K^4$，所以 $n+K^3>10^{12}K^4$，其中 $K=0$ 时使用 $n>0$。由连续性可取 $B>K$，使
+\[
+ n+B^3>10^{12}B^4 .
+\]
+取素数 $p>\max\{2\max S,\,2(B+n)\}$，在 $G=\Z/p\Z$ 上用归一化计数测度。写 $\E_x=p^{-1}\sum_{x\in G}$，$f(x)=F(x/p)$。频率模 $p$ 互异且均非零，由特征正交性，
+\[
+ \E f=0,\qquad f*f=f,\qquad \E f^2=f(0)=n,\qquad
+ u*v(x)=\E_y u(y)v(x-y).
+\]
+令 $q=B+f$，$C=q*q=B^2+f=q+b$，其中 $b=B^2-B$。显然 $q$ 严格正且为偶函数。由
+\[
+ B^2+n=C(0)=\E q^2\le q(0)\E q=(B+n)B
+\]
+可得 $B\ge1$，故 $b\ge0$。记 $Z=\E(qC)=n+B^3$，于是 $Z>10^{12}B^4$。下文由此产生矛盾。取 $K=2(N/(8\cdot10^{12}))^{1/4}$，此时 $10^{12}K^4=n$，所以 $F\ge-K$ 不可能处处成立，即得主定理。
+\newpage
+\sect{2 \quad 归一化、两步误差和阈值}
+采用 Shankar [3] 的可逆核，定义点概率
+\[
+ \pi_x=\frac{q(x)C(x)}{p Z},\qquad
+ T_x(y)=\frac{q(y)q(x-y)}{p C(x)},\qquad
+ J(x,y)=\pi_x T_x(y)=\frac{q(x)q(y)q(x-y)}{p^2 Z}.
+\]
+由 $C=q*q$ 可知 $\sum_y T_x(y)=1$。因 $J(x,y)=J(y,x)$，路径概率
+$P(x,y,z)=\pi_y T_y(x)T_y(z)$ 也等于 $\pi_xT_x(y)T_y(z)$。其两端分布记作 $J_2$。定义 $d=\|J-J_2\|_{\TV}$，总变差距离取两概率质量之差的绝对值之和的一半。
+
+\lbl{直接估计} 由于 $q(y)/C(y)\le1$，
+\[
+ J_2(x,z)=\frac{q(x)q(z)}{p^2 Z}\E_y
+ \left[q(x-y)q(z-y)\frac{q(y)}{C(y)}\right]
+ \le\frac{q(x)q(z)}{p^2Z}C(x-z).
+\]
+减去 $J(x,z)$ 并对正部求和。记 $\alpha=\sum_y\pi_y |1-q(y)/C(y)|$，则
+\begin{equation}
+ d\le bB^2/Z,\quad \alpha=bB/Z,\quad
+ \pi\{C<100\}\le100B/Z . \tag{1}
+\end{equation}
+前两项都小于 $10^{-12}$，后一项小于 $10^{-10}$。
+
+取 $\eps=1/3600$，$L=1+6\eps$，并写
+\[
+ R_x(y)=q(x-y)/C(y),\quad H(t)=\one_{t>1+\eps}+\one_{t\ge1-\eps}.
+\]
+记 $u=R_x(y),\,v=R_x(z)$。注意 $W(x,y,z)=Z\pi_x J(y,z)/C(x)$ 对 $y,z$ 对称，而路径质量正好为 $Wu$。交换 $y,z$ 得
+\begin{align}
+ \sum_{x,y,z}W(u-v)(H(u)-H(v))
+ &=2\E_P[H(u)-H(v)]\notag\\
+ &=2\sum_{x,y} H(R_x(y))(J-J_2)(x,y)\le4d .\tag{2}
+\end{align}
+第一行的 $\E_P$ 表示按路径分布求期望。左边每项均非负。令 $U$ 为
+$u\le1+\eps,\ v>1+3\eps$，令 $D$ 为 $u\ge1-\eps,\ v<1-2\eps$。
+这两个事件互斥，并且都满足 $(u-v)(H(u)-H(v))\ge\eps u$。
+对 $U$ 用 $v-u>2\eps$，对 $D$ 用 $(1-\eps)u\ge(1-\eps)^2$。因此
+$\eps[P(U)+P(D)]\le4d$。
+\newpage
+\sect{3 \quad 配对事件如何迫使高度集中}
+记 $C(t)$ 为点 $t$ 的高度。考虑满足以下两个条件的有序对 $(x,y)$，
+\[
+ R_x(y)\le1+\eps,\qquad R_{y-x}(y)\ge1-\eps .
+\]
+在这两个条件上分别再加下表中一行，得到事件 $E_\pm(x,y)$。
+\[
+\begin{array}{c|cc}
+ & \text{第一项} & \text{第二项}\\ \hline
+ + & C(x)\ge L C(y)& C(y-x)\le C(y)\\
+ - & C(x)\ge C(y)& L C(y-x)\le C(y)
+\end{array}
+\]
+这个定义与附件 Lean 的 \texttt{mark} 一致。给定 $y$，记 $x\sim T_y$ 时事件的概率为 $p_\pm(y)$，它的 $\pi$ 平均记作 $m_\pm$。
+
+\lbl{配对} 固定一个符号，要求 $E_\pm(x,y)$ 和 $E_\pm(y-z,y)$ 同时成立。由于给定 $y$ 后 $x,z$ 独立，且 $T_y(z)=T_y(y-z)$，配对概率为 $\sum_y\pi_y p_\pm(y)^2$。两个符号都推出
+\[
+ C(x)\ge L C(z),\qquad R_x(y)\le1+\eps,\qquad R_z(y)\ge1-\eps.
+\]
+若正向不发生 $U$，反向不发生 $D$，就会有
+\[
+ (1-2\eps)C(x)\le q(z-x)=q(x-z)\le(1+3\eps)C(z),
+\]
+与 $(1-2\eps)L>1+3\eps$ 矛盾。整个路径分布在反向下不变。用并集界，再用式 (2)，得到
+\begin{equation}
+ \eps m_\pm^2 \le\eps\sum_y\pi_y p_\pm(y)^2
+ \le\eps[P(U)+P(D)]\le4d. \tag{3}
+\end{equation}
+这里用的是无条件的路径反向对称。给定配对事件后，反向对称未必成立。
+
+\lbl{排序} 将三点 $x,y,x-y$ 处的高度记为 $X,Y,V$。交换 $x,y$ 或用 $x-y$ 替代 $y$ 都保持 $J$，且 $q,C$ 为偶函数。因此高度的六种排列同分布。对每个排列，记录一次以下任一条件成立的事件
+\[
+ b>\eps X \quad\text{或}\quad
+ X\ge Y\ge V\ \text{且}\ (X\ge LY\ \text{或}\ Y\ge LV).
+\]
+第一种情形的概率至多 $\alpha/\eps$。第二种情形若 $b\le\eps X$，则 $q(x-y)\le V\le Y$ 且 $q(-x)=X-b\ge(1-\eps)Y$，从而触发相应的 $E_\pm$。若六种排列均未记录事件，则三个高度都满足 $b\le\eps C$，且最大值至多为最小值的 $L^2$ 倍。故
+\[
+ 0.9963 X\le q(y),\qquad 0.9963 X\le q(x-y)\le1.0034 X ,
+\]
+因为 $(1-\eps)/L^2>0.9963$ 且 $L^2<1.0034$。记以上两项检验中任一失败的 $J$ 概率为 $\beta$。由式 (3) 及并集界，
+\begin{equation}
+ \beta\le6(\alpha/\eps+m_++m_-)
+ \le 6\alpha/\eps+12\sqrt{4d/\eps}\le0.00145 . \tag{4}
+\end{equation}
+\newpage
+\sect{4 \quad 转移概率的比较与选取}
+记 $D(x,y)$ 为上页末尾三点检验失败的指示函数。若 $D(x,z)=0$，则
+\[
+ 0.9963\,q(z)/p\ \le T_x(z)\le\ 1.0034\,q(z)/p .
+\]
+若 $D(y,z)$ 也为零，则 $T_y(z)\ge(1-0.0072)T_x(z)$。由此，不论检验是否通过，都有
+\[
+ (T_x(z)-T_y(z))_+
+ \le T_x(z)\big(D(x,z)+D(y,z)+0.0072\big).
+\]
+先对 $z$ 求和，再对 $(x,y)\sim J$ 平均。此时路径顺序为 $y,x,z$，中间点为 $x$。相邻对 $(x,z)$ 的分布是 $J$，两端 $(y,z)$ 的分布是 $J_2$。因此第一项平均为 $\beta$，第二项平均至多为 $\beta+2d$，其中沿用代码中直接用绝对值求和的宽松上界。得到
+\begin{equation}
+ \rho:=\sum_{x,y}J(x,y)\|T_x-T_y\|_{\TV}
+ \le 2\beta+2d+0.0072. \tag{5}
+\end{equation}
+
+\lbl{选取一行} 记
+\[
+ a_x=\sum_y T_x(y)\|T_x-T_y\|_{\TV},\qquad
+ b_x=\sum_y T_x(y)D(x,y).
+\]
+二者按 $\pi$ 平均分别为 $\rho,\beta$。由式 (1)、(4)、(5)，
+\[
+ \sum_x\pi_x\big(2a_x+2b_x+\one_{\{C(x)<100\}}\big)
+ \le2\rho+2\beta+10^{-4}<1/40.
+\]
+因此可以固定一个 $x$ 满足 $h=C(x)\ge100$，$a_x<1/80$，$b_x<1/10$。
+
+\lbl{质量与单点} 令 $\mu(y)=T_x(y)$，$S_0=\{y:D(x,y)=0\}$。于是
+\begin{align}
+ \mu(S_0)&>9/10,\qquad
+ p\mu(y)=q(y)q(x-y)/h\ge0.9963^2 h>10\quad(y\in S_0). \tag{6}
+\end{align}
+特别地，$|S_0|\le p/10$。另一方面，由 $q(x)\le C(x)$，
+\begin{equation}
+ \mu(x)=\frac{q(x)q(0)}{p C(x)}\le\frac{B+n}{p}<\frac12 . \tag{7}
+\end{equation}
+式 (7) 只要求素数超过 $2(B+n)$，它排除了概率质量过度集中在中心点的情形。
+\newpage
+\sect{5 \quad 平移距离的取值间隔}
+记 $s(t)=\sum_z|\mu(z+t)-\mu(z)|$，这里使用总变差距离的两倍。由换元和三角不等式，$s(-t)=s(t)$，$s(u+t)\le s(u)+s(t)$。
+
+\lbl{反射给出平移} 利用 $T_x(z)=T_x(x-z)$ 与 $T_y(z)=T_y(y-z)$，有
+\[
+ s(y-x)=\sum_z|\mu(y-z)-\mu(z)|
+ \le 2\sum_z |T_x(z)-T_y(z)|.
+\]
+因此 $M=\sum_y\mu(y)s(y-x)\le4a_x<1/20$。
+
+\lbl{重叠质量} 对任意 $t$，都有 $s(t)\le s(y-x)+s(y+t-x)$。用
+$\min(\mu(y),\mu(y+t))$ 加权求和。左边权重之和恰为 $1-s(t)/2$，右边两项分别以 $\mu(y)$ 和 $\mu(y+t)$ 为上界，故
+\begin{equation}
+ s(t)(1-s(t)/2)\le 2M<1/10 . \tag{8}
+\end{equation}
+在 $[1/5,9/5]$ 上左侧至少为 $9/50$。所以 $s(t)<1/5$ 或 $s(t)>9/5$，中间整段都取不到。
+
+\lbl{素数阶的作用} 若每个非零 $t$ 都满足 $s(t)\ge1/5$，则 $M\ge(1-\mu(x))/5\ge1/10$，矛盾。故有非零 $t$ 满足 $s(t)<1/5$。由次可加性和式 (8)，两个小平移相加仍为小平移，因为 $2/5<9/5$。非零 $t$ 生成整个素数阶群，故所有 $s(t)<1/5$。
+
+对任意 $t$，由式 (6) 得
+\[
+ \sum_{y\in S_0}\mu(y+t)\ge\mu(S_0)-s(t)>9/10-1/5=7/10.
+\]
+对 $t$ 取平均，左边等于 $|S_0|/p\le1/10$，矛盾。由此否定了反设，得到 $n<10^{12}K^4$。\hfill$\square$
+
+\lbl{证明的关键} 估计 (3) 使用两个固定阈值，不依赖高度取值范围。估计 (8) 再利用整段距离值不可能出现的事实，由一个小平移推出所有平移都小。全程不需要对频率跨度作先验限制。
+\newpage
+\sect{6 \quad 形式化证明与文献}
+\lbl{主结论} 源文件 \texttt{ChowlaQuarter.lean} 最后的 \texttt{PhasePath.chowla\_quarter} 对任意非空有限正整数集断言第 1 页的不等式。\texttt{chowla\_radians} 用 $\theta=2\pi t$ 给出 $\sum_{a\in S}\cos(a\theta)$ 的同一结论。\texttt{chowla\_floor} 证明若 $k\ge0$ 且 $\sum_{a\in S}\cos(2\pi at)\ge-k$ 对一切实数 $t$ 成立，则 $N<8\cdot10^{12}k^4$。
+
+\lbl{核对代码时须注意的归一化} 源文件用普通求和定义卷积，所以 \texttt{Law.q}、\texttt{C}、\texttt{b}、\texttt{Z} 分别等于这里的 $q/p,C/p,b/p,Z/p$。相应的 $T,\pi,R$ 不变。源文件中的 \texttt{Law.d} 为 $bB^2/Z$ 这一上界，\texttt{distTV} 才是式 (1) 的 $d$。\texttt{gap} 和 \texttt{shiftD} 用未减半的绝对值距离。
+
+\medskip
+{\renewcommand{\arraystretch}{1.33}
+\begin{tabular}{@{}ll@{}}
+\hline
+\textbf{纸笔论证} & \textbf{Lean 关键声明（省略命名空间前缀）}\\ \hline
+频率无混叠、正交性 & \texttt{freq\_info}, \texttt{sample\_mean}, \texttt{sample\_id}\\
+核与配对，式 (1)--(3) & \texttt{defect\_const}, \texttt{finite\_pair}, \texttt{kernel\_pair}\\
+三点排序，式 (4) & \texttt{Law.bad\_le}, \texttt{Law.fee\_bound}, \texttt{Law.beta\_bound}\\
+式 (5)--(7) & \texttt{Law.gap\_av}, \texttt{Law.find\_row}, \texttt{Law.impossible}\\
+式 (8) 与平移矛盾 & \texttt{shift\_gap}, \texttt{all\_shifts}, \texttt{row\_exclusion}\\
+选取严格正参数与收尾 & \texttt{finite\_bound}, \texttt{slack}, \texttt{chowla\_floor}\\ \hline
+\end{tabular}}
+
+\lbl{验证范围} 主定理在 Lean 4.33.1 与 Mathlib v4.33.1 下编译通过，使用 \texttt{leanchecker} 重放本模块。三项结论的公理依赖均仅列出 \texttt{propext}、\texttt{Classical.choice}、\texttt{Quot.sound}。这验证了形式化命题，不包含对首创性、旧稿负部精细界或全部文字的认证。本稿由 AI 辅助完成，尚待独立同行复核。
+
+\sect{文献}
+\raggedright
+[1] B. Bedert, \emph{Polynomial bounds for the Chowla Cosine Problem}, \href{https://arxiv.org/abs/2509.05260v3}{arXiv:2509.05260v3}，2026 年修订。
+
+[2] A. Shankar, \emph{A Log-Free $n^{1/5}$ Bound for Chowla's Cosine Problem}, \href{https://arxiv.org/abs/2609.05338}{arXiv:2609.05338}，2026 年。
+
+[3] A. Shankar, \emph{A Quarter-Power Bound for Chowla's Cosine Problem}, \href{https://arxiv.org/abs/2611.11144v1}{arXiv:2611.11144v1}，2026 年。尤其参见定理 1.1、1.3 和第 2、4 节。
+\end{document}
